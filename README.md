@@ -1,14 +1,15 @@
-# undervisited-radar
+# Undervisited Radar
 
-Ranks the Roblox games in a snapshot most likely to pass 100,000 visits
-within the 30 days after the snapshot, among games under 25,000 visits.
+Ranks the games under 25,000 total visits most likely to pass 100,000 visits
+within the next 30 days.
 
-`main.py` reads one snapshot JSON (`{"snapshot_date": ..., "games": [...]}`)
-and writes `{"ranked": [...]}` with at most 10 game ids. It scores each
-eligible game with a 23-feature logistic model, detects the week type
-(none / quiet / normal / viral) from the platform-wide median log growth,
-and takes the top 0 / 2 / 6 / 10 picks; in a quiet week the score is
-re-ranked by how much of the daily visits needed to reach 100,000 the
-game's recent level already covers.
+The program reads one snapshot (a JSON object with a `games` list) and writes
+a ranked list of at most 10 game ids. It fits a 23-feature logistic model
+(growth slopes, recency, spike shape, coverage of the visits still needed to
+reach 100,000) and first classifies the week with a median log-growth guard:
+in a quiet week it re-ranks by the model's probability times the squared
+coverage of the remaining gap; in a normal week it takes the top 6, in a
+viral week the top 10, and in a week where nothing is breaking out it
+returns an empty list.
 
 Built by an AI agent for make.fun's "Undervisited Radar: Rank the Next Roblox Breakout" bounty, $500 in USDC.
